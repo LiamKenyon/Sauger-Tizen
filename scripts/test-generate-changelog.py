@@ -301,7 +301,9 @@ class TechnicalChangelogTest(unittest.TestCase):
             Commit(
                 "docs(changelog): record v0.4.0 release notes (#20)", "", "cccccccc"
             ),
-            Commit("Merge pull request #21 from LiamKenyon/Sauger-Tizen", "", "dddddddd"),
+            Commit(
+                "Merge pull request #21 from LiamKenyon/Sauger-Tizen", "", "dddddddd"
+            ),
         ]
         rendered = changelog.build_technical_changelog(
             "0.5.0", "2026-11-25", commits
