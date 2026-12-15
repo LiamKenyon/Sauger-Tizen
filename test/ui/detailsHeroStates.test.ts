@@ -96,6 +96,16 @@ function skeleton(): Record<string, unknown> | null {
         const rect = node.getBoundingClientRect();
         return { width: rect.width, height: rect.height, radius: getComputedStyle(node).borderTopLeftRadius, fill: getComputedStyle(node).backgroundColor };
     });
+    // The Tizen 5.0 build turns a flex `gap` into margins between the children, so `column-gap` computes to `normal`
+    // there. Fall back to the space the user actually sees: the distance from one visible child to the next.
+    const columnGap = (node: Element): string => {
+        const declared = getComputedStyle(node).columnGap;
+        if (declared !== "normal") return declared;
+        const shown = Array.from(node.children).filter(child => getComputedStyle(child).display !== "none");
+        if (shown.length < 2) return declared;
+        const first = shown[0]!.getBoundingClientRect(), second = shown[1]!.getBoundingClientRect();
+        return `${Math.round((second.left - first.right) * 100) / 100}px`;
+    };
     return {
         focus: document.activeElement === page, label: page.getAttribute("aria-label"), buttons: page.querySelectorAll("button, [data-focus]:not(.details-loading-page)").length,
         hero: box(hero), editorial: getComputedStyle(page.querySelector(".details-loading-editorial")!).paddingTop,
@@ -105,8 +115,8 @@ function skeleton(): Record<string, unknown> | null {
         synopsis: box(page.querySelector(".details-loading-synopsis")), overview: style(page.querySelector(".details-loading-overview")), lines: bars(".details-loading-lines"),
         labels: Array.from(page.querySelectorAll(".details-loading-label")).map(node => node.textContent), labelStyle: style(page.querySelector(".details-loading-label")),
         columns: Array.from(page.querySelectorAll(".details-loading-readout > div")).map(node => node.getBoundingClientRect().width), readoutBars: bars(".details-loading-readout"),
-        actions: bars(".details-loading-actions"), actionGap: getComputedStyle(page.querySelector(".details-loading-actions")!).columnGap,
-        rail: box(page.querySelector(".details-loading-cards")), cards: bars(".details-loading-cards"), cardGap: getComputedStyle(page.querySelector(".details-loading-cards")!).columnGap,
+        actions: bars(".details-loading-actions"), actionGap: columnGap(page.querySelector(".details-loading-actions")!),
+        rail: box(page.querySelector(".details-loading-cards")), cards: bars(".details-loading-cards"), cardGap: columnGap(page.querySelector(".details-loading-cards")!),
         art: page.querySelector(".skyline-art-frame")?.className ?? null, artFill: page.querySelector(".details-loading-art") === null ? null : getComputedStyle(page.querySelector(".details-loading-art")!).backgroundColor,
     };
 }
