@@ -36,7 +36,7 @@ jq -e '
   and (.embeds[0].description | startswith("Released: 2026-11-25"))
 ' "$tmp/v070.json" >/dev/null || fail "v0.7.0 payload fields: $(cat "$tmp/v070.json")"
 c="$(counts_of "$tmp/v070.err")"
-[[ "$c" == "counts title=11 description=700 footer=6 embed=717 payload=968 truncated=false" ]] \
+[[ "$c" == "counts title=12 description=704 footer=6 embed=722 payload=975 truncated=false" ]] \
   || fail "v0.7.0 counts: $c"
 ok "v0.7.0 payload, counts, and JSON"
 
